@@ -51,11 +51,11 @@ cd zenitor\windows
 
 1. Install `zenitor/dist/zenitor-android.apk`, or rebuild with `./gradlew assembleDebug` in `zenitor/android`. Uninstall the old Zenitor app first if it is already installed.
 2. Grant **Usage access** and allow notifications.
-3. On the PC, run `zenitor\windows\allow-lan.ps1` as Administrator so the phone can reach port 8741.
-4. Enter the **Phone/tablet hub URL** from the dashboard, for example `http://192.168.1.10:8741`. Do not use `127.0.0.1` on Android.
-5. Paste the pairing token, press **Test hub connection**, then **Start monitoring**.
+3. On the PC, run `zenitor\start-hub.bat`. It starts the local hub on port **8742** and tries to open that firewall port.
+4. On the phone, enter `http://192.168.2.3:8742` if that is the PC Wi-Fi address, plus the token printed by `start-hub.bat`.
+5. Press **Test hub connection**, then **Start monitoring**.
 
-The phone and tablet must be on the same Wi-Fi as the PC. The hub has to run on that Windows PC. A cloud or remote dashboard address such as `172.30.0.2` is not reachable from the phone.
+The phone and tablet must be on the same Wi-Fi as the PC. Port 8741 on the PC is often the cloud dashboard forward, which the phone cannot use. Use the local hub on port 8742.
 
 ## Zen Browser
 
