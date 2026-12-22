@@ -145,6 +145,20 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true, name: "zenitor", paused: loadState().paused });
     }
 
+    const download = url.pathname.match(/^\/download\/(Zenitor\.zip|Zenitor\.exe|zenitor-android\.apk|zenitor-zen\.xpi)$/);
+    if (download && (req.method === "GET" || req.method === "HEAD")) {
+      const file = path.join(__dirname, "..", "dist", download[1]);
+      if (!fs.existsSync(file)) return send(res, 404, { error: "file missing" });
+      const bytes = fs.readFileSync(file);
+      res.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": bytes.length,
+        "Content-Disposition": `attachment; filename="${download[1]}"`,
+        "Access-Control-Allow-Origin": "*",
+      });
+      return res.end(req.method === "HEAD" ? undefined : bytes);
+    }
+
     if (url.pathname === "/api/local-token" && req.method === "GET") {
       const ip = req.socket.remoteAddress || "";
       if (ip === "127.0.0.1" || ip === "::1" || ip === "::ffff:127.0.0.1") {

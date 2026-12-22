@@ -23,6 +23,10 @@ Zenitor is a personal activity monitor for your own Windows 11 PC, Android phone
 
 Keystrokes, passwords, clipboard contents, screenshots, form fields, page body text, notification bodies, SMS, or call audio.
 
+## Get the files
+
+On the Zenitor dashboard, press **Download Zenitor.zip**. The same file is also at `http://127.0.0.1:8741/download/Zenitor.zip` while that dashboard is open. Unzip it and open the `Zenitor` folder. `OPEN-ME.txt` lists the install steps.
+
 ## Start the hub
 
 ```sh

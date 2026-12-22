@@ -45,6 +45,8 @@ main { padding: 1.2rem 1.4rem 3rem; display: grid; gap: 1rem; }
   padding: 1rem 1.1rem;
 }
 .token-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.downloads { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0.2rem 0 0; }
+.downloads a { color: #1a140c; background: var(--accent); text-decoration: none; border-radius: 999px; padding: 0.45rem 0.85rem; }
 .token-bar label { display: flex; gap: 0.5rem; align-items: center; }
 .token-bar input {
   background: #100e0c;
