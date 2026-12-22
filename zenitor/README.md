@@ -30,7 +30,7 @@ cd zenitor/hub
 node server.js
 ```
 
-On the Windows PC, run `zenitor\start-hub.bat` and open `http://127.0.0.1:8742`. The pairing token is printed in that window. The dashboard also shows the **Phone/tablet hub URL**, which looks like `http://192.168.2.3:8742`. Port 8741 is reserved for the cloud dashboard forward used while developing.
+On the Windows PC, run the new `zenitor/dist/Zenitor.exe` and open `http://127.0.0.1:8742`. That EXE hosts the hub. The pairing token is shown in the Zenitor window. The phone URL looks like `http://192.168.2.3:8742`. Port 8741 is the cloud dashboard and does not accept the phone.
 
 Load **sample day** on the dashboard to see the trial and report flow before the real devices are connected.
 
@@ -51,11 +51,11 @@ cd zenitor\windows
 
 1. Install `zenitor/dist/zenitor-android.apk`, or rebuild with `./gradlew assembleDebug` in `zenitor/android`. Uninstall the old Zenitor app first if it is already installed.
 2. Grant **Usage access** and allow notifications.
-3. On the PC, run `zenitor\start-hub.bat`. It starts the local hub on port **8742** and tries to open that firewall port.
-4. On the phone, enter `http://192.168.2.3:8742` if that is the PC Wi-Fi address, plus the token printed by `start-hub.bat`.
+3. On the PC, run the new `zenitor/dist/Zenitor.exe`. It hosts the hub on port **8742**. Confirm `http://127.0.0.1:8742` opens on the PC.
+4. On the phone, enter `http://192.168.2.3:8742` if that is the PC Wi-Fi address, plus the token shown in the Zenitor window.
 5. Press **Test hub connection**, then **Start monitoring**.
 
-The phone and tablet must be on the same Wi-Fi as the PC. Port 8741 on the PC is often the cloud dashboard forward, which the phone cannot use. Use the local hub on port 8742.
+The phone and tablet must be on the same Wi-Fi as the PC. Port 8741 on the PC is often the cloud dashboard forward, which the phone cannot use. Use the hub inside Zenitor.exe on port 8742.
 
 ## Zen Browser
 

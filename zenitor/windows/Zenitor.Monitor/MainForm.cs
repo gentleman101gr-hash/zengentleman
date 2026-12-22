@@ -17,7 +17,7 @@ internal sealed class MainForm : Form
     {
         Text = "Zenitor";
         Width = 520;
-        Height = 420;
+        Height = 480;
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 10);
         _engine = new MonitorEngine(_hub);
@@ -49,6 +49,7 @@ internal sealed class MainForm : Form
         _tray.DoubleClick += (_, _) => { Show(); WindowState = FormWindowState.Normal; };
         Resize += (_, _) => { if (WindowState == FormWindowState.Minimized) Hide(); };
 
+        LocalHub.Start();
         LoadSettings();
         SystemEvents.SessionSwitch += OnSessionSwitch;
         Shown += (_, _) => SaveAndStart();
@@ -90,18 +91,26 @@ internal sealed class MainForm : Form
 
     private void LoadSettings()
     {
-        _hubUrl.Text = Settings.Get("hub", "http://127.0.0.1:8741");
-        _token.Text = Settings.Get("token", "");
-        if (string.IsNullOrWhiteSpace(_token.Text))
+        if (LocalHub.Running)
         {
-            try
+            _hubUrl.Text = "http://127.0.0.1:8742";
+            _token.Text = LocalHub.Token;
+        }
+        else
+        {
+            _hubUrl.Text = Settings.Get("hub", "http://127.0.0.1:8741");
+            _token.Text = Settings.Get("token", "");
+            if (string.IsNullOrWhiteSpace(_token.Text))
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-                var json = http.GetStringAsync(_hubUrl.Text.TrimEnd('/') + "/api/local-token").GetAwaiter().GetResult();
-                var token = System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("token").GetString();
-                if (!string.IsNullOrWhiteSpace(token)) _token.Text = token;
+                try
+                {
+                    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+                    var json = http.GetStringAsync(_hubUrl.Text.TrimEnd('/') + "/api/local-token").GetAwaiter().GetResult();
+                    var token = System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("token").GetString();
+                    if (!string.IsNullOrWhiteSpace(token)) _token.Text = token;
+                }
+                catch { /* hub not running yet */ }
             }
-            catch { /* hub not running yet */ }
         }
     }
 
@@ -113,7 +122,11 @@ internal sealed class MainForm : Form
         Settings.Set("token", _hub.Token);
         _engine.Paused = _pause.Checked;
         _engine.Start();
-        _status.Text = string.IsNullOrWhiteSpace(_hub.Token) ? "Waiting for pairing token from the hub." : "Monitoring. Hub: " + _hub.HubUrl;
+        var phone = LocalHub.PhoneUrls();
+        var phoneText = phone.Length > 0 ? string.Join("  or  ", phone) : "http://192.168.2.3:8742";
+        _status.Text = LocalHub.Running
+            ? "PC hub is running. On this PC open http://127.0.0.1:8742 . Phone URL: " + phoneText
+            : "PC hub did not start. " + LocalHub.LastError;
     }
 
     private void OpenDashboard()

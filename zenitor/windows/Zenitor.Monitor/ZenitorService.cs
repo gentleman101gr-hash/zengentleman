@@ -19,10 +19,11 @@ internal sealed class ZenitorService : ServiceBase
         _hidden = new Form { ShowInTaskbar = false, Opacity = 0, Width = 0, Height = 0 };
         _hidden.Load += (_, _) =>
         {
+            LocalHub.Start();
             _hub = new HubClient
             {
-                HubUrl = Settings.Get("hub", "http://127.0.0.1:8741"),
-                Token = Settings.Get("token", ""),
+                HubUrl = LocalHub.Running ? "http://127.0.0.1:8742" : Settings.Get("hub", "http://127.0.0.1:8741"),
+                Token = LocalHub.Running ? LocalHub.Token : Settings.Get("token", ""),
             };
             _engine = new MonitorEngine(_hub);
             _engine.Start();

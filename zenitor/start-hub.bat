@@ -1,23 +1,22 @@
 @echo off
-cd /d "%~dp0hub"
-set ZENITOR_PORT=8742
-echo Starting Zenitor hub on this Windows PC, port 8742. Keep this window open.
-echo Port 8741 is left free because that port is often the cloud dashboard forward.
+cd /d "%~dp0"
+echo Zenitor PC hub
 echo.
-echo On this PC, open http://127.0.0.1:8742
-echo Windows and Zen should use http://127.0.0.1:8742
+echo The Windows app now hosts the hub itself. You do not need Node.js.
+echo 1. Close the old Zenitor window.
+echo 2. Run dist\Zenitor.exe from this folder.
+echo 3. On this PC open http://127.0.0.1:8742
+echo 4. On the phone use the PC Wi-Fi address with port 8742, for example http://192.168.2.3:8742
 echo.
-echo Phone and tablet must use this PC's Wi-Fi IPv4 address and port 8742:
 ipconfig | findstr /i "IPv4"
-echo Example: if IPv4 is 192.168.2.3, enter http://192.168.2.3:8742
-echo Do not use 127.0.0.1, 172.30.0.2, or port 8741 on the phone.
 echo.
-netsh advfirewall firewall delete rule name="Zenitor Hub 8742" >nul 2>&1
-netsh advfirewall firewall add rule name="Zenitor Hub 8742" dir=in action=allow protocol=TCP localport=8742 >nul 2>&1
-if errorlevel 1 (
-  echo Could not open the firewall automatically. Right-click windows\allow-lan.ps1 and Run as administrator.
+if exist "%~dp0dist\Zenitor.exe" (
+  start "" "%~dp0dist\Zenitor.exe"
+) else if exist "%~dp0windows\dist\Zenitor.exe" (
+  start "" "%~dp0windows\dist\Zenitor.exe"
 ) else (
-  echo Firewall rule for port 8742 is in place.
+  echo Zenitor.exe was not found. Download the new Zenitor.exe and run it.
 )
 echo.
-node server.js
+echo If http://127.0.0.1:8742 still does not open, the new Zenitor.exe is not running.
+pause

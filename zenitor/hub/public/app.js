@@ -42,10 +42,10 @@ function render(state) {
   if (lanHint) {
     if (state.hubLocation?.cloudHub) {
       const pcUrls = state.phoneHubUrls?.length ? state.phoneHubUrls.join("  or  ") : "http://192.168.2.3:8742";
-      lanHint.textContent = `This dashboard is not the hub your phone can reach. Start zenitor\\start-hub.bat on the Windows PC, then on the phone use ${pcUrls}. Port 8741 on the PC is the cloud dashboard and does not accept the phone.`;
+      lanHint.textContent = `This page on port 8741 is the cloud dashboard. Port 8742 works only after the new Zenitor.exe is running on the Windows PC. Then open http://127.0.0.1:8742 on the PC, and on the phone use ${pcUrls}.`;
     } else {
       lanHint.textContent = state.lanUrls?.length
-        ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Allow that port in Windows Firewall. Zen on this PC should use the hub address printed by start-hub.bat.`
+        ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Keep Zenitor.exe running. Allow that port in Windows Firewall if the phone cannot connect.`
         : "Phone and tablet must use the PC Wi-Fi address, not 127.0.0.1.";
     }
   }

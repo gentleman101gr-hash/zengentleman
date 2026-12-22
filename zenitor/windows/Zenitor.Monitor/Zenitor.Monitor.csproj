@@ -16,4 +16,10 @@
   <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\hub\public\index.html" LogicalName="dashboard.index.html" />
+    <EmbeddedResource Include="..\..\hub\public\app.js" LogicalName="dashboard.app.js" />
+    <EmbeddedResource Include="..\..\hub\public\styles.css" LogicalName="dashboard.styles.css" />
+    <EmbeddedResource Include="..\..\hub\public\favicon.svg" LogicalName="dashboard.favicon.svg" />
+  </ItemGroup>
 </Project>
