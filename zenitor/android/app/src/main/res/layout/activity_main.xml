@@ -30,7 +30,7 @@
             android:id="@+id/hub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="http://PC-LAN-IP:8741"
+            android:hint="http://192.168.2.20:8741"
             android:textColor="#F3EFE6"
             android:textColorHint="#8A8173"
             android:inputType="textUri" />

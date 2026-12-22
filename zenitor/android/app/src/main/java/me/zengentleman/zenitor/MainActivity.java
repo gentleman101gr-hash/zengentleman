@@ -92,7 +92,10 @@ public class MainActivity extends Activity {
             String result;
             try {
                 if (hub.contains("127.0.0.1") || hub.contains("localhost")) {
-                    throw new Exception("Use the PC LAN address from the dashboard, not 127.0.0.1");
+                    throw new Exception("Use the Windows PC Wi-Fi address, not 127.0.0.1");
+                }
+                if (hub.contains("172.30.") || hub.contains("172.17.")) {
+                    throw new Exception("172.30.0.2 is the cloud machine, not your PC. Start the hub on Windows and use the PC address, usually 192.168.2.x");
                 }
                 MonitorService.get(hub + "/api/health", "");
                 org.json.JSONObject pair = new org.json.JSONObject();

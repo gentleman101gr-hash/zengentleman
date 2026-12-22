@@ -40,9 +40,14 @@ function render(state) {
   modePill.textContent = state.paused ? "paused" : state.sampleMode ? "sample data" : "live";
   const lanHint = document.getElementById("lan-hint");
   if (lanHint) {
-    lanHint.textContent = state.lanUrls?.length
-      ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Allow port 8741 in Windows Firewall. Zen on this PC can use http://127.0.0.1:8741.`
-      : "Phone and tablet must use the PC Wi-Fi address, not 127.0.0.1.";
+    if (state.hubLocation?.cloudHub) {
+      const pcUrls = state.phoneHubUrls?.length ? state.phoneHubUrls.join("  or  ") : "the Windows PC Wi-Fi IPv4 from ipconfig, usually 192.168.2.x";
+      lanHint.textContent = `This dashboard is not the hub your phone can reach. Start zenitor\\start-hub.bat on the Windows PC, then on the phone use ${pcUrls} with port 8741. Do not use 172.30.0.2 or 127.0.0.1 on the phone.`;
+    } else {
+      lanHint.textContent = state.lanUrls?.length
+        ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Allow port 8741 in Windows Firewall. Zen on this PC can use http://127.0.0.1:8741.`
+        : "Phone and tablet must use the PC Wi-Fi address, not 127.0.0.1.";
+    }
   }
   pauseBtn.textContent = state.paused ? "Resume" : "Pause";
   statsEl.innerHTML = [

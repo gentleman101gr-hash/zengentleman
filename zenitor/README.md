@@ -55,7 +55,7 @@ cd zenitor\windows
 4. Enter the **Phone/tablet hub URL** from the dashboard, for example `http://192.168.1.10:8741`. Do not use `127.0.0.1` on Android.
 5. Paste the pairing token, press **Test hub connection**, then **Start monitoring**.
 
-The phone and tablet must be on the same Wi-Fi as the PC.
+The phone and tablet must be on the same Wi-Fi as the PC. The hub has to run on that Windows PC. A cloud or remote dashboard address such as `172.30.0.2` is not reachable from the phone.
 
 ## Zen Browser
 

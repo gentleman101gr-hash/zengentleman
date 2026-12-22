@@ -93,6 +93,17 @@ function lanUrls() {
   return urls;
 }
 
+function hubLocation() {
+  const urls = lanUrls();
+  const cloudOnly = urls.length > 0 && urls.every((url) => /:\/\/(172\.(1[6-9]|2\d|3[0-1])\.|10\.|192\.168\.)/.test(url) === false || url.includes("172.30.") || url.includes("172.17."));
+  return {
+    platform: process.platform,
+    cloudHub: process.platform !== "win32",
+    lanUrls: urls,
+    cloudOnly,
+  };
+}
+
 function dashboardState() {
   const state = loadState();
   const events = loadEvents();
@@ -106,6 +117,8 @@ function dashboardState() {
     token: state.token,
     lastAnalyzeAt: state.lastAnalyzeAt,
     lanUrls: lanUrls(),
+    hubLocation: hubLocation(),
+    phoneHubUrls: state.phoneHubUrls || [],
     settings: state.settings,
     devices: state.devices,
     summary,
@@ -154,7 +167,11 @@ const server = http.createServer(async (req, res) => {
           kind: body.kind,
           name: body.name || body.deviceId,
           lastSeen: new Date().toISOString(),
+          lanIps: Array.isArray(body.lanIps) ? body.lanIps : state.devices[body.deviceId]?.lanIps,
         };
+        if (body.kind === "windows" && Array.isArray(body.lanIps) && body.lanIps.length) {
+          state.phoneHubUrls = body.lanIps.map((ip) => `http://${ip}:${PORT}`);
+        }
         state.sampleMode = false;
         saveState(state);
         return send(res, 200, { ok: true, device: state.devices[body.deviceId] });

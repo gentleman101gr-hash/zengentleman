@@ -11,12 +11,24 @@ internal sealed class HubClient
     public string Token { get; set; } = "";
     public string DeviceId { get; set; } = "win-main";
 
+    public static string[] LanIps()
+    {
+        return System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(nic => nic.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+            .SelectMany(nic => nic.GetIPProperties().UnicastAddresses)
+            .Select(addr => addr.Address)
+            .Where(addr => addr.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !System.Net.IPAddress.IsLoopback(addr))
+            .Select(addr => addr.ToString())
+            .Distinct()
+            .ToArray();
+    }
+
     public async Task PairAsync()
     {
         if (string.IsNullOrWhiteSpace(Token)) return;
         using var req = new HttpRequestMessage(HttpMethod.Post, HubUrl.TrimEnd('/') + "/api/pair");
         req.Headers.Add("X-Zenitor-Token", Token);
-        req.Content = JsonContent.Create(new { token = Token, deviceId = DeviceId, kind = "windows", name = Environment.MachineName });
+        req.Content = JsonContent.Create(new { token = Token, deviceId = DeviceId, kind = "windows", name = Environment.MachineName, lanIps = LanIps() });
         try { await _http.SendAsync(req); } catch { /* hub may be down */ }
     }
 
