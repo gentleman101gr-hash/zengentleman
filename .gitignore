@@ -19,3 +19,13 @@ node_modules/
 .env.*
 !.env.example
 .vercel
+
+# Zenitor local data and build output
+zenitor/hub/data/
+zenitor/windows/**/bin/
+zenitor/windows/**/obj/
+zenitor/windows/dist/
+zenitor/android/.gradle/
+zenitor/android/app/build/
+zenitor/android/build/
+zenitor/android/local.properties

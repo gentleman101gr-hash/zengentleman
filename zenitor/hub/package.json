@@ -1,0 +1,14 @@
+{
+  "name": "zenitor-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zenitor hub: ingest device activity, propose automations, run 1-day trials, and report.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

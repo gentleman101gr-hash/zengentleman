@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zenitor</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M78 24 A38 38 0 1 0 86 52"/></svg>
+      <div>
+        <strong>Zenitor</strong>
+        <span>Personal activity monitor</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="mode-pill" class="pill">waiting</span>
+      <button id="pause-btn" type="button">Pause</button>
+      <button id="analyze-btn" type="button">Analyze now</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="token-bar">
+      <label>Pairing token <input id="token" spellcheck="false"></label>
+      <button id="save-token" type="button">Open dashboard</button>
+      <button id="seed-btn" type="button" class="ghost">Load sample day</button>
+      <p class="hint">Devices send activity here. Sample data is labeled and stays on this machine.</p>
+      <p class="hint" id="lan-hint">Phone and tablet must use the PC Wi-Fi address, not 127.0.0.1.</p>
+      <p class="downloads">
+        <a href="/download/Zenitor.zip">Download Zenitor.zip</a>
+        <a href="/download/Zenitor.exe">Download Zenitor.exe</a>
+        <a href="/download/zenitor-android.apk">Download Android APK</a>
+        <a href="/download/zenitor-zen.xpi">Download Zen extension</a>
+      </p>
+    </section>
+
+    <section class="grid stats" id="stats"></section>
+
+    <section class="panel">
+      <h2>Devices</h2>
+      <div id="devices" class="devices"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Trial automations</h2>
+      <p class="hint">Each proposal runs for one day. After the trial you keep, change, or drop it.</p>
+      <div id="automations" class="cards"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Reports</h2>
+      <div id="reports" class="cards"></div>
+    </section>
+
+    <section class="split">
+      <div class="panel">
+        <h2>Last 24 hours</h2>
+        <div id="tops"></div>
+      </div>
+      <div class="panel">
+        <h2>Recent activity</h2>
+        <ol id="events" class="events"></ol>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

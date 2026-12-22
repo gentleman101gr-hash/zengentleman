@@ -1,0 +1,15 @@
+[
+  {
+    "property": "mod.zenitor.show_badge",
+    "label": "Show the Zenitor badge in the sidebar",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zenitor.badge_color",
+    "label": "Badge color",
+    "type": "string",
+    "defaultValue": "#d7b27a",
+    "placeholder": "#d7b27a"
+  }
+]

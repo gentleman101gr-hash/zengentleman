@@ -1,0 +1,12 @@
+:root { color-scheme: dark; }
+body { margin: 0; font: 14px/1.4 Manrope, Segoe UI, sans-serif; background: #12110f; color: #f3efe6; }
+.popup { width: 260px; padding: 12px; }
+.sidebar { padding: 12px; }
+h1 { font-size: 20px; margin: 0 0 8px; }
+button, input { font: inherit; }
+button { display: block; width: 100%; margin: 6px 0; padding: 8px; border: 0; border-radius: 999px; background: #d7b27a; color: #1a140c; }
+label { display: block; margin: 10px 0; }
+input[type="text"], input:not([type]), input[type="checkbox"] { margin-left: 6px; }
+input:not([type="checkbox"]) { width: 100%; margin: 6px 0 0; padding: 8px; background: #1b1916; color: #f3efe6; border: 1px solid #2c2822; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+iframe { width: 100%; height: calc(100vh - 180px); border: 1px solid #2c2822; border-radius: 12px; background: #12110f; margin-top: 10px; }
