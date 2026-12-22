@@ -41,12 +41,11 @@ function render(state) {
   const lanHint = document.getElementById("lan-hint");
   if (lanHint) {
     if (state.hubLocation?.cloudHub) {
-      const pcUrls = state.phoneHubUrls?.length ? state.phoneHubUrls.join("  or  ") : "http://192.168.2.3:8742";
-      lanHint.textContent = `Dashboard: http://127.0.0.1:8741 or http://127.0.0.1:8742. On the phone use ${pcUrls}.`;
+      lanHint.textContent = `This cloud page is not the Zenitor server. Start Zenitor.exe on the Windows PC, then open http://127.0.0.1:8765. Phone and tablet use the PC address, usually http://192.168.2.3:8765.`;
     } else {
       lanHint.textContent = state.lanUrls?.length
-        ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Keep Zenitor.exe running. Allow that port in Windows Firewall if the phone cannot connect.`
-        : "Phone and tablet must use the PC Wi-Fi address, not 127.0.0.1.";
+        ? `PC server. Phone and tablet connect to ${state.lanUrls.join("  or  ")}. Keep Zenitor.exe running.`
+        : "Phone and tablet must use the PC Wi-Fi address and port 8765.";
     }
   }
   pauseBtn.textContent = state.paused ? "Resume" : "Pause";

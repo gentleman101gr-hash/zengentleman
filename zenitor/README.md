@@ -25,46 +25,42 @@ Keystrokes, passwords, clipboard contents, screenshots, form fields, page body t
 
 ## Get the files
 
-On the Zenitor dashboard, press **Download Zenitor.zip**. The same file is also at `http://127.0.0.1:8741/download/Zenitor.zip` while that dashboard is open. Unzip it and open the `Zenitor` folder. `OPEN-ME.txt` lists the install steps.
+Download [Zenitor.zip](https://github.com/gentleman101gr-hash/zengentleman/raw/cursor/zenitor-ecosystem-037f/zenitor/dist/Zenitor.zip), unzip it, and open the `Zenitor` folder. `OPEN-ME.txt` lists the install steps.
 
-## Start the hub
+## Start the PC server
 
-```sh
-cd zenitor/hub
-node server.js
-```
+Your Windows PC is the Zenitor server. Run `Zenitor.exe`. The window starts the server, shows the pairing token, and has **Start PC server**, **Stop PC server**, and **Open dashboard**.
 
-On the Windows PC, run the new `zenitor/dist/Zenitor.exe` and open `http://127.0.0.1:8742`. That EXE hosts the hub. The pairing token is shown in the Zenitor window. The phone URL looks like `http://192.168.2.3:8742`. Port 8741 is the cloud dashboard and does not accept the phone.
+On the PC, open `http://127.0.0.1:8765`. The phone and tablet use the PC Wi-Fi address, for example `http://192.168.2.3:8765`.
 
 Load **sample day** on the dashboard to see the trial and report flow before the real devices are connected.
 
 ## Windows 11
 
-1. Install Node.js and start the hub.
-2. Build the portable app on Windows:
+1. Run `Zenitor.exe`. It is both the PC server and the Windows monitor. The portable build needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
+2. Use **Start PC server** and **Stop PC server** in the Zenitor window to control the server.
+3. Press **Install service** after running as Administrator if you want Zenitor to start with Windows.
+4. To rebuild on Windows:
 
 ```powershell
 cd zenitor\windows
 .\build.ps1
 ```
 
-3. Run `dist\Zenitor.exe`. A portable `Zenitor.exe` is also in `zenitor/dist/`. That build needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). `build.ps1` makes a self-contained EXE that does not need a separate runtime.
-4. Press **Install service** after running as Administrator if you want Zenitor to start with Windows.
-
 ## Android phone and tablet
 
 1. Install `zenitor/dist/zenitor-android.apk`, or rebuild with `./gradlew assembleDebug` in `zenitor/android`. Uninstall the old Zenitor app first if it is already installed.
 2. Grant **Usage access** and allow notifications.
-3. On the PC, run the new `zenitor/dist/Zenitor.exe`. It hosts the hub on port **8742**. Confirm `http://127.0.0.1:8742` opens on the PC.
-4. On the phone, enter `http://192.168.2.3:8742` if that is the PC Wi-Fi address, plus the token shown in the Zenitor window.
+3. On the PC, run `Zenitor.exe` and confirm the window says the PC server is running. Open `http://127.0.0.1:8765` on the PC.
+4. On the phone, enter `http://192.168.2.3:8765` if that is the PC Wi-Fi address, plus the token shown in the Zenitor window.
 5. Press **Test hub connection**, then **Start monitoring**.
 
-The phone and tablet must be on the same Wi-Fi as the PC. Port 8741 on the PC is often the cloud dashboard forward, which the phone cannot use. Use the hub inside Zenitor.exe on port 8742.
+The phone and tablet must be on the same Wi-Fi as the PC and must connect directly to the Windows PC server on port 8765.
 
 ## Zen Browser
 
 1. Zen will not permanently install the unsigned XPI. Open `about:debugging` → This Zen → **Load Temporary Add-on** → choose `zenitor/extension/manifest.json`.
-2. Keep the hub running. Click the Zenitor toolbar button, then **Connect to hub**. On this PC the extension can read the local pairing token automatically.
+2. Keep Zenitor.exe running on the same PC. Click the Zenitor toolbar button, then **Connect to hub**. The extension connects to the PC server at `http://127.0.0.1:8765` and can read the local pairing token automatically.
 3. If it says token missing, open Settings and paste the token from the dashboard.
 4. Open the Zenitor sidebar to watch the whole ecosystem.
 4. Apply `zenitor/zen-labs/user.js` for Labs, Glance, Split View, Compact Mode, and workspaces.

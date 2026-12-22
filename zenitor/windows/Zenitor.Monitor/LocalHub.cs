@@ -9,7 +9,8 @@ namespace Zenitor.Monitor;
 
 internal static class LocalHub
 {
-    public const int Port = 8742;
+    public const int Port = 8765;
+    public static string LocalUrl => $"http://127.0.0.1:{Port}";
     private static readonly object Gate = new();
     private static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Zenitor", "hub");
     private static readonly string StatePath = Path.Combine(DataDir, "state.json");
@@ -36,10 +37,9 @@ internal static class LocalHub
             Load();
             try
             {
-                _listener = new TcpListener(IPAddress.Any, Port);
-                _listener.Start();
+                _listener = Listen();
             }
-            catch (SocketException)
+            catch (Exception err)
             {
                 _listener = null;
                 if (ProbeExisting())
@@ -48,7 +48,8 @@ internal static class LocalHub
                     LastError = "";
                     return true;
                 }
-                LastError = "Port 8742 is already in use.";
+                LastError = "Port 8765 could not start. " + err.Message;
+                Log(LastError);
                 return false;
             }
 
@@ -57,8 +58,47 @@ internal static class LocalHub
             TryOpenFirewall();
             var thread = new Thread(AcceptLoop) { IsBackground = true, Name = "ZenitorHub" };
             thread.Start();
+            Log("PC server listening on " + LocalUrl);
             return true;
         }
+    }
+
+    public static void Stop()
+    {
+        lock (Gate)
+        {
+            Running = false;
+            try { _listener?.Stop(); } catch { /* already stopped */ }
+            _listener = null;
+            Log("PC server stopped");
+        }
+    }
+
+    private static TcpListener Listen()
+    {
+        try
+        {
+            var dual = new TcpListener(IPAddress.IPv6Any, Port);
+            dual.Server.DualMode = true;
+            dual.Start();
+            return dual;
+        }
+        catch
+        {
+            var ipv4 = new TcpListener(IPAddress.Any, Port);
+            ipv4.Start();
+            return ipv4;
+        }
+    }
+
+    private static void Log(string message)
+    {
+        try
+        {
+            Directory.CreateDirectory(DataDir);
+            File.AppendAllText(Path.Combine(DataDir, "hub.log"), DateTime.Now.ToString("s") + " " + message + Environment.NewLine);
+        }
+        catch { /* logging must not stop the server */ }
     }
 
     private static bool ProbeExisting()
@@ -82,7 +122,7 @@ internal static class LocalHub
             var start = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = "netsh",
-                Arguments = "advfirewall firewall add rule name=\"Zenitor Hub 8742\" dir=in action=allow protocol=TCP localport=8742",
+                Arguments = "advfirewall firewall add rule name=\"Zenitor PC Server 8765\" dir=in action=allow protocol=TCP localport=8765",
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
@@ -182,7 +222,10 @@ internal static class LocalHub
     {
         if (request.Method == "OPTIONS") return new HubResponse(204, "text/plain; charset=utf-8", "");
 
-        var uri = new Uri("http://127.0.0.1" + request.Target);
+        var target = request.Target.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || request.Target.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? request.Target
+            : "http://127.0.0.1" + (request.Target.StartsWith('/') ? request.Target : "/" + request.Target);
+        var uri = new Uri(target);
         var path = uri.AbsolutePath;
         if (path == "/api/health") return Json(200, new { ok = true, name = "zenitor", paused = Snapshot().Paused });
 
@@ -191,6 +234,8 @@ internal static class LocalHub
             if (remote != null && IPAddress.IsLoopback(remote)) return Json(200, new { token = Token });
             return Json(403, new { error = "local only" });
         }
+
+        if (path.StartsWith("/download/", StringComparison.Ordinal)) return Download(path);
 
         if (path.StartsWith("/api/", StringComparison.Ordinal))
         {
@@ -365,6 +410,27 @@ internal static class LocalHub
         return Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : null;
     }
 
+    private static HubResponse Download(string path)
+    {
+        var name = path["/download/".Length..];
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Zenitor.zip", "Zenitor.exe", "zenitor-android.apk", "zenitor-zen.xpi",
+        };
+        if (!allowed.Contains(name)) return new HubResponse(404, "text/plain; charset=utf-8", "not found");
+        foreach (var dir in new[] { AppContext.BaseDirectory, Path.Combine(AppContext.BaseDirectory, "dist") })
+        {
+            var file = Path.Combine(dir, name);
+            if (!File.Exists(file)) continue;
+            var type = name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? "application/zip"
+                : name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) ? "application/vnd.android.package-archive"
+                : name.EndsWith(".xpi", StringComparison.OrdinalIgnoreCase) ? "application/x-xpinstall"
+                : "application/octet-stream";
+            return new HubResponse(200, type, File.ReadAllBytes(file)) { FileName = name };
+        }
+        return new HubResponse(404, "text/plain; charset=utf-8", "file not found next to Zenitor.exe");
+    }
+
     private static HubResponse StaticFile(string path)
     {
         var name = path == "/" ? "index.html" : path.TrimStart('/');
@@ -463,7 +529,8 @@ internal static class LocalHub
     private static void WriteResponse(NetworkStream stream, HubResponse response)
     {
         var payload = response.Bytes;
-        var header = $"HTTP/1.1 {response.Status} {Reason(response.Status)}\r\nContent-Type: {response.ContentType}\r\nContent-Length: {payload.Length}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type, X-Zenitor-Token\r\nAccess-Control-Allow-Methods: GET,POST,OPTIONS\r\nConnection: close\r\n\r\n";
+        var disposition = string.IsNullOrEmpty(response.FileName) ? "" : $"Content-Disposition: attachment; filename=\"{response.FileName}\"\r\n";
+        var header = $"HTTP/1.1 {response.Status} {Reason(response.Status)}\r\nContent-Type: {response.ContentType}\r\nContent-Length: {payload.Length}\r\n{disposition}Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type, X-Zenitor-Token\r\nAccess-Control-Allow-Methods: GET,POST,OPTIONS\r\nConnection: close\r\n\r\n";
         var head = Encoding.ASCII.GetBytes(header);
         stream.Write(head, 0, head.Length);
         stream.Write(payload, 0, payload.Length);
@@ -494,6 +561,7 @@ internal static class LocalHub
         public int Status { get; }
         public string ContentType { get; }
         public byte[] Bytes { get; }
+        public string FileName { get; set; } = "";
     }
 
     private sealed class HubState

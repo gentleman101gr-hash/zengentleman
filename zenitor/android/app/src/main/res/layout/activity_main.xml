@@ -30,7 +30,7 @@
             android:id="@+id/hub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="http://192.168.2.3:8742"
+            android:hint="http://192.168.2.3:8765"
             android:textColor="#F3EFE6"
             android:textColorHint="#8A8173"
             android:inputType="textUri" />
@@ -78,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="16dp"
-            android:text="On the phone or tablet, the hub URL must be the PC Wi-Fi address and port 8742, for example http://192.168.2.3:8742. 127.0.0.1 is the phone itself and will not work. Use the pairing token from the hub window on the PC. Allow port 8742 through Windows Firewall."
+            android:text="Connect directly to the Zenitor server on your Windows PC. Use the PC Wi-Fi address and port 8765, for example http://192.168.2.3:8765. Use the pairing token shown in the Zenitor window on the PC."
             android:textColor="#B3AA9A" />
     </LinearLayout>
 </ScrollView>

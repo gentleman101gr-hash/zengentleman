@@ -22,7 +22,7 @@ internal sealed class ZenitorService : ServiceBase
             LocalHub.Start();
             _hub = new HubClient
             {
-                HubUrl = LocalHub.Running ? "http://127.0.0.1:8742" : Settings.Get("hub", "http://127.0.0.1:8741"),
+                HubUrl = LocalHub.LocalUrl,
                 Token = LocalHub.Running ? LocalHub.Token : Settings.Get("token", ""),
             };
             _engine = new MonitorEngine(_hub);
@@ -40,6 +40,7 @@ internal sealed class ZenitorService : ServiceBase
     protected override void OnStop()
     {
         _engine?.Dispose();
+        LocalHub.Stop();
         _hidden?.Close();
     }
 }

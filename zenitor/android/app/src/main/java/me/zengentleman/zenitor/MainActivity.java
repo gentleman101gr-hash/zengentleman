@@ -37,7 +37,11 @@ public class MainActivity extends Activity {
         EditText token = findViewById(R.id.token);
         TextView kind = findViewById(R.id.kind);
         TextView status = findViewById(R.id.status);
-        hub.setText(prefs.getString("hub", ""));
+        String savedHub = prefs.getString("hub", "");
+        if (savedHub.isEmpty() || savedHub.contains(":8741") || savedHub.contains(":8742")) {
+            savedHub = "http://192.168.2.3:8765";
+        }
+        hub.setText(savedHub);
         token.setText(prefs.getString("token", ""));
         kind.setText(isTablet() ? "Android tablet monitor" : "Android phone monitor");
         status.setText(hasUsageAccess()
@@ -55,7 +59,7 @@ public class MainActivity extends Activity {
             String pairing = token.getText().toString().trim();
             prefs.edit().putString("hub", hubUrl).putString("token", pairing).putBoolean("enabled", true).apply();
             if (hubUrl.contains("127.0.0.1") || hubUrl.contains("localhost")) {
-                status.setText("That URL is this phone. Use the PC address and port 8742, like http://192.168.2.3:8742");
+                status.setText("That URL is this phone. Use the PC server address, like http://192.168.2.3:8765");
                 return;
             }
             Intent service = new Intent(this, MonitorService.class);
@@ -106,7 +110,7 @@ public class MainActivity extends Activity {
                 MonitorService.post(hub + "/api/pair", token, pair.toString());
                 result = "Connected to hub. This device should now appear on the dashboard.";
             } catch (Exception err) {
-                result = "Cannot reach hub: " + err.getMessage() + ". Use http://192.168.2.3:8742 after start-hub.bat is running, with the local hub token, same Wi-Fi, and Windows Firewall port 8742.";
+                result = "Cannot reach the PC server: " + err.getMessage() + ". Start Zenitor.exe on the PC, then use http://192.168.2.3:8765 and the token from that window.";
             }
             String message = result;
             ui.post(() -> status.setText(message));

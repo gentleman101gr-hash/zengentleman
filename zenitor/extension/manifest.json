@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zenitor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Monitor Zen Browser activity and the Zenitor device ecosystem.",
   "browser_specific_settings": {
     "gecko": {
@@ -18,8 +18,8 @@
     "contextualIdentities"
   ],
   "host_permissions": [
-    "http://127.0.0.1:8741/*",
-    "http://localhost:8741/*",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
     "http://*/*"
   ],
   "background": {

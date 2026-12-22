@@ -1,8 +1,5 @@
 #Requires -RunAsAdministrator
-# Lets the Android phone and tablet reach the Zenitor hub on this PC.
-netsh advfirewall firewall delete rule name="Zenitor Hub" | Out-Null
-netsh advfirewall firewall delete rule name="Zenitor Hub 8742" | Out-Null
-netsh advfirewall firewall add rule name="Zenitor Hub" dir=in action=allow protocol=TCP localport=8741
-netsh advfirewall firewall add rule name="Zenitor Hub 8742" dir=in action=allow protocol=TCP localport=8742
-Write-Host "Windows Firewall now allows inbound TCP 8741 and 8742 for the Zenitor hub."
-Write-Host "Start zenitor\start-hub.bat, then on the phone use http://192.168.2.3:8742"
+netsh advfirewall firewall delete rule name="Zenitor PC Server 8765" | Out-Null
+netsh advfirewall firewall add rule name="Zenitor PC Server 8765" dir=in action=allow protocol=TCP localport=8765
+Write-Host "Windows Firewall now allows the Zenitor PC server on TCP 8765."
+Write-Host "On the phone use the PC Wi-Fi address, for example http://192.168.2.3:8765"

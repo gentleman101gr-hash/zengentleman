@@ -24,15 +24,16 @@ internal sealed class MainForm : Form
         _engine.ForegroundChanged += (app, title) => BeginInvoke(() => _live.Text = app + "  ·  " + title);
 
         var layout = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(16), WrapContents = false, AutoScroll = true };
-        layout.Controls.Add(new Label { Text = "Zenitor monitors this PC and sends activity to the local hub.", AutoSize = true, MaximumSize = new Size(460, 0) });
+        layout.Controls.Add(new Label { Text = "This PC is the Zenitor server. Windows, Zen, and Android connect here.", AutoSize = true, MaximumSize = new Size(460, 0) });
         layout.Controls.Add(_status);
         layout.Controls.Add(_live);
-        layout.Controls.Add(Labeled("Hub URL", _hubUrl));
+        layout.Controls.Add(Labeled("PC server URL", _hubUrl));
         layout.Controls.Add(Labeled("Pairing token", _token));
         layout.Controls.Add(_pause);
 
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Width = 460 };
-        buttons.Controls.Add(MakeButton("Save and start", (_, _) => SaveAndStart()));
+        buttons.Controls.Add(MakeButton("Start PC server", (_, _) => SaveAndStart()));
+        buttons.Controls.Add(MakeButton("Stop PC server", (_, _) => StopServer()));
         buttons.Controls.Add(MakeButton("Open dashboard", (_, _) => OpenDashboard()));
         buttons.Controls.Add(MakeButton("Install service", (_, _) => InstallService()));
         buttons.Controls.Add(MakeButton("Remove service", (_, _) => MessageBox.Show(ServiceInstaller.Uninstall(), "Zenitor")));
@@ -91,42 +92,36 @@ internal sealed class MainForm : Form
 
     private void LoadSettings()
     {
-        if (LocalHub.Running)
-        {
-            _hubUrl.Text = "http://127.0.0.1:8742";
-            _token.Text = LocalHub.Token;
-        }
-        else
-        {
-            _hubUrl.Text = Settings.Get("hub", "http://127.0.0.1:8741");
-            _token.Text = Settings.Get("token", "");
-            if (string.IsNullOrWhiteSpace(_token.Text))
-            {
-                try
-                {
-                    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-                    var json = http.GetStringAsync(_hubUrl.Text.TrimEnd('/') + "/api/local-token").GetAwaiter().GetResult();
-                    var token = System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("token").GetString();
-                    if (!string.IsNullOrWhiteSpace(token)) _token.Text = token;
-                }
-                catch { /* hub not running yet */ }
-            }
-        }
+        _hubUrl.Text = LocalHub.LocalUrl;
+        _hubUrl.ReadOnly = true;
+        _token.ReadOnly = true;
+        _token.Text = LocalHub.Running ? LocalHub.Token : "";
     }
 
     private void SaveAndStart()
     {
-        _hub.HubUrl = _hubUrl.Text.Trim();
-        _hub.Token = _token.Text.Trim();
+        LocalHub.Start();
+        _hub.HubUrl = LocalHub.LocalUrl;
+        _hub.Token = LocalHub.Running ? LocalHub.Token : "";
+        _hubUrl.Text = _hub.HubUrl;
+        _token.Text = _hub.Token;
         Settings.Set("hub", _hub.HubUrl);
         Settings.Set("token", _hub.Token);
         _engine.Paused = _pause.Checked;
         _engine.Start();
         var phone = LocalHub.PhoneUrls();
-        var phoneText = phone.Length > 0 ? string.Join("  or  ", phone) : "http://192.168.2.3:8742";
+        var phoneText = phone.Length > 0 ? string.Join("  or  ", phone) : "http://192.168.2.3:8765";
+        _token.Text = LocalHub.Running ? LocalHub.Token : "";
         _status.Text = LocalHub.Running
-            ? "PC hub is running. On this PC open http://127.0.0.1:8742 . Phone URL: " + phoneText
-            : "PC hub did not start. " + LocalHub.LastError;
+            ? "PC server is running. On this PC open " + LocalHub.LocalUrl + " . Phone and tablet: " + phoneText
+            : "PC server is stopped. " + LocalHub.LastError;
+    }
+
+    private void StopServer()
+    {
+        _engine.Dispose();
+        LocalHub.Stop();
+        _status.Text = "PC server stopped. Windows, Zen, and Android cannot connect until you start it again.";
     }
 
     private void OpenDashboard()
@@ -181,7 +176,7 @@ internal static class Settings
         Directory.CreateDirectory(Dir);
         var map = new Dictionary<string, string>
         {
-            ["hub"] = Get("hub", "http://127.0.0.1:8741"),
+            ["hub"] = Get("hub", "http://127.0.0.1:8765"),
             ["token"] = Get("token", ""),
         };
         map[key] = value;

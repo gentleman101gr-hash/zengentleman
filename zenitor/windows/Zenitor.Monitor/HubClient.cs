@@ -7,7 +7,7 @@ internal sealed class HubClient
 {
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(4) };
     private readonly Queue<Dictionary<string, object?>> _pending = new();
-    public string HubUrl { get; set; } = "http://127.0.0.1:8741";
+    public string HubUrl { get; set; } = "http://127.0.0.1:8765";
     public string Token { get; set; } = "";
     public string DeviceId { get; set; } = "win-main";
 

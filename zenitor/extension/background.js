@@ -1,5 +1,5 @@
 const DEFAULTS = {
-  hub: "http://127.0.0.1:8741",
+  hub: "http://127.0.0.1:8765",
   token: "",
   deviceId: "zen-main",
   paused: false,
@@ -12,7 +12,12 @@ let zenVersion = null;
 let lastStatus = "starting";
 
 async function settings() {
-  return { ...DEFAULTS, ...(await browser.storage.local.get(DEFAULTS)) };
+  const cfg = { ...DEFAULTS, ...(await browser.storage.local.get(DEFAULTS)) };
+  if (!cfg.hub || /:(8741|8742)(\/|$)/.test(cfg.hub)) {
+    cfg.hub = DEFAULTS.hub;
+    await browser.storage.local.set({ hub: cfg.hub });
+  }
+  return cfg;
 }
 
 async function detectBrowser() {

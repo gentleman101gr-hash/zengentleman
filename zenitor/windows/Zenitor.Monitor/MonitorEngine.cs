@@ -22,6 +22,11 @@ internal sealed class MonitorEngine : IDisposable
 
     public void Start()
     {
+        if (_hook != IntPtr.Zero)
+        {
+            Native.UnhookWinEvent(_hook);
+            _hook = IntPtr.Zero;
+        }
         _hookProc = OnForeground;
         _hook = Native.SetWinEventHook(Native.EVENT_SYSTEM_FOREGROUND, Native.EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _hookProc, 0, 0, Native.WINEVENT_OUTOFCONTEXT);
         CaptureForeground();
@@ -110,7 +115,11 @@ internal sealed class MonitorEngine : IDisposable
     public void Dispose()
     {
         _timer.Stop();
-        if (_hook != IntPtr.Zero) Native.UnhookWinEvent(_hook);
+        if (_hook != IntPtr.Zero)
+        {
+            Native.UnhookWinEvent(_hook);
+            _hook = IntPtr.Zero;
+        }
         FlushFocus();
         _ = _hub.FlushAsync();
     }
