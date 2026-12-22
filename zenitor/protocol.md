@@ -1,6 +1,6 @@
 # Zenitor event protocol
 
-All devices talk to the Windows PC server over HTTP JSON. Default hub: `http://127.0.0.1:8765`. Phone and tablet use the PC Wi-Fi address, for example `http://192.168.2.3:8765`.
+All devices talk to the Windows PC server over HTTP JSON. Use the PC Wi-Fi address, for example `http://192.168.2.3:8765`. `http://127.0.0.1:8765` is only for a browser on that same PC when it reaches the PC itself.
 
 ## Auth
 

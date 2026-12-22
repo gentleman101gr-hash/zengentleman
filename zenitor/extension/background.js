@@ -39,16 +39,22 @@ function hubBase(cfg) {
 }
 
 async function ensureToken(cfg) {
-  if (cfg.token) return cfg;
-  try {
-    const res = await fetch(hubBase(cfg) + "/api/local-token");
-    const data = await res.json();
-    if (data.token) {
-      await browser.storage.local.set({ token: data.token });
-      return { ...cfg, token: data.token };
+  const candidates = [hubBase(cfg), "http://127.0.0.1:8765", "http://192.168.2.3:8765"];
+  for (const hub of candidates) {
+    try {
+      const health = await fetch(hub + "/api/health").then((res) => res.json());
+      if (!health?.ok) continue;
+      if (!cfg.token) {
+        const local = await fetch(hub + "/api/local-token").then((res) => res.json()).catch(() => ({}));
+        if (local.token) cfg = { ...cfg, token: local.token };
+      }
+      if (cfg.hub !== hub || cfg.token) {
+        await browser.storage.local.set({ hub, token: cfg.token || "" });
+      }
+      return { ...cfg, hub };
+    } catch {
+      /* try the next PC server address */
     }
-  } catch {
-    /* hub not on this machine, or token endpoint blocked */
   }
   return cfg;
 }

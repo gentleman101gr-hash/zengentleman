@@ -20,9 +20,10 @@ internal sealed class ZenitorService : ServiceBase
         _hidden.Load += (_, _) =>
         {
             LocalHub.Start();
+            if (LocalHub.Running) LocalHub.SelfTest();
             _hub = new HubClient
             {
-                HubUrl = LocalHub.LocalUrl,
+                HubUrl = LocalHub.DashboardUrl(),
                 Token = LocalHub.Running ? LocalHub.Token : Settings.Get("token", ""),
             };
             _engine = new MonitorEngine(_hub);

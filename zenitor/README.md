@@ -31,7 +31,7 @@ Download [Zenitor.zip](https://github.com/gentleman101gr-hash/zengentleman/raw/c
 
 Your Windows PC is the Zenitor server. Run `Zenitor.exe`. The window starts the server, shows the pairing token, and has **Start PC server**, **Stop PC server**, and **Open dashboard**.
 
-On the PC, open `http://127.0.0.1:8765`. The phone and tablet use the PC Wi-Fi address, for example `http://192.168.2.3:8765`.
+On the PC, open the address shown in the Zenitor window. That is usually the PC Wi-Fi address, for example `http://192.168.2.3:8765`. The phone and tablet use that same PC address.
 
 Load **sample day** on the dashboard to see the trial and report flow before the real devices are connected.
 
@@ -51,7 +51,7 @@ cd zenitor\windows
 
 1. Install `zenitor/dist/zenitor-android.apk`, or rebuild with `./gradlew assembleDebug` in `zenitor/android`. Uninstall the old Zenitor app first if it is already installed.
 2. Grant **Usage access** and allow notifications.
-3. On the PC, run `Zenitor.exe` and confirm the window says the PC server is running. Open `http://127.0.0.1:8765` on the PC.
+3. On the PC, run `Zenitor.exe` and confirm the window says the PC server is running. Open the address shown in that window, usually `http://192.168.2.3:8765`.
 4. On the phone, enter `http://192.168.2.3:8765` if that is the PC Wi-Fi address, plus the token shown in the Zenitor window.
 5. Press **Test hub connection**, then **Start monitoring**.
 
@@ -60,7 +60,7 @@ The phone and tablet must be on the same Wi-Fi as the PC and must connect direct
 ## Zen Browser
 
 1. Zen will not permanently install the unsigned XPI. Open `about:debugging` → This Zen → **Load Temporary Add-on** → choose `zenitor/extension/manifest.json`.
-2. Keep Zenitor.exe running on the same PC. Click the Zenitor toolbar button, then **Connect to hub**. The extension connects to the PC server at `http://127.0.0.1:8765` and can read the local pairing token automatically.
+2. Keep Zenitor.exe running on the same PC. Click the Zenitor toolbar button, then **Connect to hub**. The extension connects to the PC server and can read the local pairing token automatically. If localhost does not answer, set the hub URL to the PC Wi-Fi address, for example `http://192.168.2.3:8765`.
 3. If it says token missing, open Settings and paste the token from the dashboard.
 4. Open the Zenitor sidebar to watch the whole ecosystem.
 4. Apply `zenitor/zen-labs/user.js` for Labs, Glance, Split View, Compact Mode, and workspaces.

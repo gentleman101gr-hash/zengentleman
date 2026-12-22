@@ -14,10 +14,11 @@ internal static class LocalHub
     private static readonly object Gate = new();
     private static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Zenitor", "hub");
     private static readonly string StatePath = Path.Combine(DataDir, "state.json");
-    private static TcpListener? _listener;
+    private static readonly List<TcpListener> Listeners = new();
     private static HubState _state = new();
     public static string LastError { get; private set; } = "";
     public static bool Running { get; private set; }
+    public static string WorkingUrl { get; private set; } = "";
 
     public static string Token
     {
@@ -34,15 +35,15 @@ internal static class LocalHub
         lock (Gate)
         {
             if (Running) return true;
-            Load();
             try
             {
-                _listener = Listen();
+                Load();
+                Listen();
             }
             catch (Exception err)
             {
-                _listener = null;
-                if (ProbeExisting())
+                StopListeners();
+                if (ProbeUrl(LocalUrl) || PhoneUrls().Any(ProbeUrl))
                 {
                     Running = true;
                     LastError = "";
@@ -55,12 +56,16 @@ internal static class LocalHub
 
             Running = true;
             LastError = "";
-            TryOpenFirewall();
-            var thread = new Thread(AcceptLoop) { IsBackground = true, Name = "ZenitorHub" };
-            thread.Start();
+            foreach (var listener in Listeners.ToArray())
+            {
+                var thread = new Thread(() => AcceptLoop(listener)) { IsBackground = true, Name = "ZenitorHub" };
+                thread.Start();
+            }
             Log("PC server listening on " + LocalUrl);
-            return true;
         }
+
+        TryOpenFirewall();
+        return true;
     }
 
     public static void Stop()
@@ -68,26 +73,82 @@ internal static class LocalHub
         lock (Gate)
         {
             Running = false;
-            try { _listener?.Stop(); } catch { /* already stopped */ }
-            _listener = null;
+            WorkingUrl = "";
+            StopListeners();
             Log("PC server stopped");
         }
     }
 
-    private static TcpListener Listen()
+    public static bool SelfTest()
     {
+        WorkingUrl = "";
+        foreach (var url in new[] { LocalUrl }.Concat(PhoneUrls()))
+        {
+            if (!ProbeUrl(url)) continue;
+            WorkingUrl = url;
+            LastError = "";
+            Log("PC server answered at " + url);
+            return true;
+        }
+        LastError = "PC server started, but http://127.0.0.1:8765 did not answer. Open the PC Wi-Fi address with port 8765.";
+        Log(LastError);
+        return false;
+    }
+
+    public static string DashboardUrl()
+    {
+        if (!string.IsNullOrWhiteSpace(WorkingUrl)) return WorkingUrl;
+        var lan = PhoneUrls();
+        return lan.Length > 0 ? lan[0] : LocalUrl;
+    }
+
+    private static void Listen()
+    {
+        StopListeners();
+        var ipv4 = new TcpListener(IPAddress.Any, Port);
+        ipv4.Start();
+        Listeners.Add(ipv4);
         try
         {
-            var dual = new TcpListener(IPAddress.IPv6Any, Port);
-            dual.Server.DualMode = true;
-            dual.Start();
-            return dual;
+            var ipv6 = new TcpListener(IPAddress.IPv6Any, Port);
+            ipv6.Server.DualMode = false;
+            ipv6.Start();
+            Listeners.Add(ipv6);
         }
         catch
         {
-            var ipv4 = new TcpListener(IPAddress.Any, Port);
-            ipv4.Start();
-            return ipv4;
+            /* IPv4 is enough for the browser and the phone */
+        }
+    }
+
+    private static void StopListeners()
+    {
+        foreach (var listener in Listeners)
+        {
+            try { listener.Stop(); } catch { /* already stopped */ }
+        }
+        Listeners.Clear();
+    }
+
+    private static bool IsThisMachine(IPAddress? remote)
+    {
+        if (remote == null) return false;
+        if (remote.IsIPv4MappedToIPv6) remote = remote.MapToIPv4();
+        if (IPAddress.IsLoopback(remote)) return true;
+        return HubClient.LanIps().Contains(remote.ToString());
+    }
+
+    private static bool ProbeUrl(string url)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+            var json = http.GetStringAsync(url.TrimEnd('/') + "/api/health").GetAwaiter().GetResult();
+            return json.Contains("zenitor", StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
         }
     }
 
@@ -99,20 +160,6 @@ internal static class LocalHub
             File.AppendAllText(Path.Combine(DataDir, "hub.log"), DateTime.Now.ToString("s") + " " + message + Environment.NewLine);
         }
         catch { /* logging must not stop the server */ }
-    }
-
-    private static bool ProbeExisting()
-    {
-        try
-        {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-            var json = http.GetStringAsync($"http://127.0.0.1:{Port}/api/health").GetAwaiter().GetResult();
-            return json.Contains("zenitor", StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return false;
-        }
     }
 
     private static void TryOpenFirewall()
@@ -137,13 +184,13 @@ internal static class LocalHub
         }
     }
 
-    private static void AcceptLoop()
+    private static void AcceptLoop(TcpListener listener)
     {
-        while (Running && _listener != null)
+        while (Running)
         {
             try
             {
-                var client = _listener.AcceptTcpClient();
+                var client = listener.AcceptTcpClient();
                 ThreadPool.QueueUserWorkItem(_ => Handle(client));
             }
             catch
@@ -231,7 +278,7 @@ internal static class LocalHub
 
         if (path == "/api/local-token" && request.Method == "GET")
         {
-            if (remote != null && IPAddress.IsLoopback(remote)) return Json(200, new { token = Token });
+            if (IsThisMachine(remote)) return Json(200, new { token = Token });
             return Json(403, new { error = "local only" });
         }
 

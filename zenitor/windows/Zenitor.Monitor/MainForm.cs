@@ -101,9 +101,11 @@ internal sealed class MainForm : Form
     private void SaveAndStart()
     {
         LocalHub.Start();
-        _hub.HubUrl = LocalHub.LocalUrl;
+        if (LocalHub.Running) LocalHub.SelfTest();
+        var openUrl = LocalHub.DashboardUrl();
+        _hub.HubUrl = openUrl;
         _hub.Token = LocalHub.Running ? LocalHub.Token : "";
-        _hubUrl.Text = _hub.HubUrl;
+        _hubUrl.Text = openUrl;
         _token.Text = _hub.Token;
         Settings.Set("hub", _hub.HubUrl);
         Settings.Set("token", _hub.Token);
@@ -112,9 +114,11 @@ internal sealed class MainForm : Form
         var phone = LocalHub.PhoneUrls();
         var phoneText = phone.Length > 0 ? string.Join("  or  ", phone) : "http://192.168.2.3:8765";
         _token.Text = LocalHub.Running ? LocalHub.Token : "";
-        _status.Text = LocalHub.Running
-            ? "PC server is running. On this PC open " + LocalHub.LocalUrl + " . Phone and tablet: " + phoneText
-            : "PC server is stopped. " + LocalHub.LastError;
+        _status.Text = LocalHub.Running && !string.IsNullOrWhiteSpace(LocalHub.WorkingUrl)
+            ? "PC server is running. On this PC open " + LocalHub.WorkingUrl + " . Phone and tablet: " + phoneText
+            : LocalHub.Running
+                ? LocalHub.LastError + " Phone and tablet: " + phoneText
+                : "PC server is stopped. " + LocalHub.LastError;
     }
 
     private void StopServer()
@@ -126,7 +130,7 @@ internal sealed class MainForm : Form
 
     private void OpenDashboard()
     {
-        var url = _hubUrl.Text.TrimEnd('/') + "/?token=" + Uri.EscapeDataString(_token.Text.Trim());
+        var url = LocalHub.DashboardUrl().TrimEnd('/') + "/?token=" + Uri.EscapeDataString(_token.Text.Trim());
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true });
     }
 
