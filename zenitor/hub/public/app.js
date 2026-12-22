@@ -38,6 +38,12 @@ function renderBars(title, rows) {
 
 function render(state) {
   modePill.textContent = state.paused ? "paused" : state.sampleMode ? "sample data" : "live";
+  const lanHint = document.getElementById("lan-hint");
+  if (lanHint) {
+    lanHint.textContent = state.lanUrls?.length
+      ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Allow port 8741 in Windows Firewall. Zen on this PC can use http://127.0.0.1:8741.`
+      : "Phone and tablet must use the PC Wi-Fi address, not 127.0.0.1.";
+  }
   pauseBtn.textContent = state.paused ? "Resume" : "Pause";
   statsEl.innerHTML = [
     ["Events", state.eventCount],

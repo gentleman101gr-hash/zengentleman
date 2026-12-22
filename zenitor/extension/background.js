@@ -9,6 +9,7 @@ let lastTab = null;
 let lastAt = Date.now();
 let browserKind = "firefox";
 let zenVersion = null;
+let lastStatus = "starting";
 
 async function settings() {
   return { ...DEFAULTS, ...(await browser.storage.local.get(DEFAULTS)) };
@@ -28,10 +29,29 @@ async function detectBrowser() {
   }
 }
 
+function hubBase(cfg) {
+  return String(cfg.hub || DEFAULTS.hub).replace(/\/$/, "");
+}
+
+async function ensureToken(cfg) {
+  if (cfg.token) return cfg;
+  try {
+    const res = await fetch(hubBase(cfg) + "/api/local-token");
+    const data = await res.json();
+    if (data.token) {
+      await browser.storage.local.set({ token: data.token });
+      return { ...cfg, token: data.token };
+    }
+  } catch {
+    /* hub not on this machine, or token endpoint blocked */
+  }
+  return cfg;
+}
+
 async function post(path, body) {
-  const cfg = await settings();
+  let cfg = await ensureToken(await settings());
   if (!cfg.token || cfg.paused) return null;
-  const res = await fetch(cfg.hub.replace(/\/$/, "") + path, {
+  const res = await fetch(hubBase(cfg) + path, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Zenitor-Token": cfg.token },
     body: JSON.stringify({ token: cfg.token, ...body }),
@@ -41,8 +61,11 @@ async function post(path, body) {
 }
 
 async function send(type, extra = {}) {
-  const cfg = await settings();
-  if (!cfg.token || cfg.paused) return;
+  let cfg = await ensureToken(await settings());
+  if (!cfg.token || cfg.paused) {
+    lastStatus = cfg.paused ? "paused" : "pairing token missing";
+    return;
+  }
   const event = {
     ts: new Date().toISOString(),
     deviceId: cfg.deviceId,
@@ -64,22 +87,30 @@ async function send(type, extra = {}) {
   };
   try {
     await post("/api/events", { deviceId: cfg.deviceId, kind: browserKind, events: [event] });
-  } catch {
-    /* hub offline */
+    lastStatus = "connected";
+  } catch (err) {
+    lastStatus = "cannot reach hub: " + (err.message || err);
   }
 }
 
 async function pair() {
-  const cfg = await settings();
-  if (!cfg.token) return;
+  let cfg = await ensureToken(await settings());
+  if (!cfg.token) {
+    lastStatus = "pairing token missing";
+    return { ok: false, status: lastStatus };
+  }
   try {
     await post("/api/pair", {
       deviceId: cfg.deviceId,
       kind: browserKind,
       name: browserKind === "zen" ? "Zen Browser" : "Firefox",
     });
-  } catch {
-    /* ignore */
+    await send("heartbeat", { title: "alive" });
+    lastStatus = "connected";
+    return { ok: true, status: lastStatus, token: cfg.token, hub: hubBase(cfg) };
+  } catch (err) {
+    lastStatus = "cannot reach hub: " + (err.message || err);
+    return { ok: false, status: lastStatus };
   }
 }
 
@@ -117,10 +148,10 @@ async function onActive() {
 }
 
 async function pollActions() {
-  const cfg = await settings();
+  const cfg = await ensureToken(await settings());
   if (!cfg.token || cfg.paused) return;
   try {
-    const res = await fetch(`${cfg.hub.replace(/\/$/, "")}/api/actions?deviceId=${encodeURIComponent(cfg.deviceId)}&token=${encodeURIComponent(cfg.token)}`, {
+    const res = await fetch(`${hubBase(cfg)}/api/actions?deviceId=${encodeURIComponent(cfg.deviceId)}&token=${encodeURIComponent(cfg.token)}`, {
       headers: { "X-Zenitor-Token": cfg.token },
     });
     const data = await res.json();
@@ -139,8 +170,8 @@ async function pollActions() {
       }
       await post(`/api/actions/${action.id}/ack`, {});
     }
-  } catch {
-    /* ignore */
+  } catch (err) {
+    lastStatus = "cannot reach hub: " + (err.message || err);
   }
 }
 
@@ -170,13 +201,16 @@ browser.alarms.onAlarm.addListener(async (alarm) => {
 
 browser.runtime.onMessage.addListener(async (msg) => {
   if (msg?.type === "zenitor-status") {
-    const cfg = await settings();
-    return { browserKind, zenVersion, ...cfg };
+    const cfg = await ensureToken(await settings());
+    return { browserKind, zenVersion, lastStatus, ...cfg };
   }
   if (msg?.type === "zenitor-save") {
     await browser.storage.local.set(msg.settings);
-    await pair();
-    return { ok: true };
+    return pair();
+  }
+  if (msg?.type === "zenitor-connect") {
+    await detectBrowser();
+    return pair();
   }
   if (msg?.type === "zenitor-feature") {
     await send(msg.feature, { title: msg.title, meta: msg.meta || {} });

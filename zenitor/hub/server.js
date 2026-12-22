@@ -1,5 +1,6 @@
 import http from "node:http";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -82,6 +83,16 @@ function serveStatic(req, res) {
   send(res, 200, fs.readFileSync(file), { "Content-Type": MIME[ext] || "application/octet-stream" });
 }
 
+function lanUrls() {
+  const urls = [];
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const item of list || []) {
+      if (item.family === "IPv4" && !item.internal) urls.push(`http://${item.address}:${PORT}`);
+    }
+  }
+  return urls;
+}
+
 function dashboardState() {
   const state = loadState();
   const events = loadEvents();
@@ -94,6 +105,7 @@ function dashboardState() {
     sampleMode: state.sampleMode,
     token: state.token,
     lastAnalyzeAt: state.lastAnalyzeAt,
+    lanUrls: lanUrls(),
     settings: state.settings,
     devices: state.devices,
     summary,
@@ -252,6 +264,7 @@ if (process.env.ZENITOR_NO_LISTEN !== "1") {
   server.listen(PORT, HOST, () => {
     const state = loadState();
     console.log(`Zenitor hub http://127.0.0.1:${PORT}`);
+    for (const url of lanUrls()) console.log(`Phone/tablet hub URL: ${url}`);
     console.log(`Pairing token: ${state.token}`);
   });
 }

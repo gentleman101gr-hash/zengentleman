@@ -30,7 +30,7 @@
             android:id="@+id/hub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="http://192.168.1.10:8741"
+            android:hint="http://PC-LAN-IP:8741"
             android:textColor="#F3EFE6"
             android:textColorHint="#8A8173"
             android:inputType="textUri" />
@@ -54,10 +54,15 @@
             android:paddingTop="12dp"
             android:textColor="#B3AA9A" />
         <Button
-            android:id="@+id/usage"
+            android:id="@+id/test"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:text="Test hub connection" />
+        <Button
+            android:id="@+id/usage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="Grant usage access" />
         <Button
             android:id="@+id/start"
@@ -73,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="16dp"
-            android:text="Zenitor records which app is in front, screen on/off, and charging. It does not read messages, keystrokes, screenshots, or notification contents. Use the same hub token as the Windows PC. Phone and tablet each install this APK."
+            android:text="On the phone or tablet, the hub URL must be the PC Wi-Fi address shown on the Zenitor dashboard, for example http://192.168.1.10:8741. 127.0.0.1 is the phone itself and will not work. Use the same pairing token as the PC. Allow port 8741 through Windows Firewall."
             android:textColor="#B3AA9A" />
     </LinearLayout>
 </ScrollView>

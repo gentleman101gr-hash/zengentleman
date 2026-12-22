@@ -30,7 +30,7 @@ cd zenitor/hub
 node server.js
 ```
 
-Open `http://127.0.0.1:8741`. The pairing token is printed in the console and filled in automatically on the same machine.
+Open `http://127.0.0.1:8741`. The pairing token is printed in the console and filled in automatically on the same machine. The dashboard also shows the **Phone/tablet hub URL**, which looks like `http://192.168.x.x:8741`.
 
 Load **sample day** on the dashboard to see the trial and report flow before the real devices are connected.
 
@@ -49,18 +49,20 @@ cd zenitor\windows
 
 ## Android phone and tablet
 
-1. Install `zenitor/dist/zenitor-android.apk`, or rebuild with `./gradlew assembleDebug` in `zenitor/android`.
-2. Grant **Usage access**.
-3. Enter the PC hub URL, for example `http://192.168.1.10:8741`, and the pairing token.
-4. Start monitoring. The same APK detects phone vs tablet.
+1. Install `zenitor/dist/zenitor-android.apk`, or rebuild with `./gradlew assembleDebug` in `zenitor/android`. Uninstall the old Zenitor app first if it is already installed.
+2. Grant **Usage access** and allow notifications.
+3. On the PC, run `zenitor\windows\allow-lan.ps1` as Administrator so the phone can reach port 8741.
+4. Enter the **Phone/tablet hub URL** from the dashboard, for example `http://192.168.1.10:8741`. Do not use `127.0.0.1` on Android.
+5. Paste the pairing token, press **Test hub connection**, then **Start monitoring**.
 
-The hub must be reachable on the LAN. Allow port 8741 through Windows Firewall.
+The phone and tablet must be on the same Wi-Fi as the PC.
 
 ## Zen Browser
 
-1. Open `about:debugging` → This Firefox / Zen → Load Temporary Add-on → `zenitor/extension/manifest.json`, or install `zenitor/dist/zenitor-zen.xpi`.
-2. Paste the hub token in the extension settings.
-3. Open the Zenitor sidebar to watch the whole ecosystem.
+1. Zen will not permanently install the unsigned XPI. Open `about:debugging` → This Zen → **Load Temporary Add-on** → choose `zenitor/extension/manifest.json`.
+2. Keep the hub running. Click the Zenitor toolbar button, then **Connect to hub**. On this PC the extension can read the local pairing token automatically.
+3. If it says token missing, open Settings and paste the token from the dashboard.
+4. Open the Zenitor sidebar to watch the whole ecosystem.
 4. Apply `zenitor/zen-labs/user.js` for Labs, Glance, Split View, Compact Mode, and workspaces.
 5. Sideload `zenitor/zen-mod` so the Zenitor badge is visible in the Zen chrome.
 

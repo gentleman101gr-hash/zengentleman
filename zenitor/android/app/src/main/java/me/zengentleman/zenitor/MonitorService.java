@@ -8,12 +8,13 @@ import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
-import android.os.Looper;
 import android.os.PowerManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,7 +28,8 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 public class MonitorService extends Service {
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private HandlerThread worker;
+    private Handler handler;
     private String lastApp = "";
     private boolean lastScreen = true;
     private final Runnable tick = this::sample;
@@ -37,6 +39,9 @@ public class MonitorService extends Service {
         super.onCreate();
         createChannel();
         startForeground(7, notification("Watching this device"));
+        worker = new HandlerThread("zenitor-monitor");
+        worker.start();
+        handler = new Handler(worker.getLooper());
         handler.post(tick);
     }
 
@@ -47,7 +52,8 @@ public class MonitorService extends Service {
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(tick);
+        if (handler != null) handler.removeCallbacks(tick);
+        if (worker != null) worker.quitSafely();
         super.onDestroy();
     }
 
@@ -71,13 +77,16 @@ public class MonitorService extends Service {
             }
             send("heartbeat", "zenitor", charging() ? "charging" : "alive", 0);
             pollActions();
-        } catch (Exception ignored) {
+            setStatus("Connected. Last send " + isoNow());
+        } catch (Exception err) {
+            setStatus("Cannot reach hub: " + err.getMessage());
         }
         handler.postDelayed(tick, 15000);
     }
 
     private String foregroundApp() {
         UsageStatsManager usm = (UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);
+        if (usm == null) return null;
         long end = System.currentTimeMillis();
         UsageEvents events = usm.queryEvents(end - 60_000, end);
         UsageEvents.Event event = new UsageEvents.Event();
@@ -105,10 +114,21 @@ public class MonitorService extends Service {
         return kind().equals("android-tablet") ? "tablet-main" : "phone-main";
     }
 
+    static String normalizeHub(String hub) {
+        if (hub == null) return "";
+        String value = hub.trim();
+        while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
+        return value;
+    }
+
     private void send(String type, String app, String title, int durationMs) throws Exception {
-        String hub = getSharedPreferences("zenitor", MODE_PRIVATE).getString("hub", "");
-        String token = getSharedPreferences("zenitor", MODE_PRIVATE).getString("token", "");
-        if (hub.isEmpty() || token.isEmpty()) return;
+        SharedPreferences prefs = getSharedPreferences("zenitor", MODE_PRIVATE);
+        String hub = normalizeHub(prefs.getString("hub", ""));
+        String token = prefs.getString("token", "").trim();
+        if (hub.isEmpty() || token.isEmpty()) throw new Exception("Hub URL or pairing token is empty");
+        if (hub.contains("127.0.0.1") || hub.contains("localhost")) {
+            throw new Exception("Use the PC LAN address, not 127.0.0.1");
+        }
         JSONObject event = new JSONObject();
         event.put("ts", isoNow());
         event.put("deviceId", deviceId());
@@ -132,8 +152,9 @@ public class MonitorService extends Service {
     }
 
     private void pollActions() throws Exception {
-        String hub = getSharedPreferences("zenitor", MODE_PRIVATE).getString("hub", "");
-        String token = getSharedPreferences("zenitor", MODE_PRIVATE).getString("token", "");
+        SharedPreferences prefs = getSharedPreferences("zenitor", MODE_PRIVATE);
+        String hub = normalizeHub(prefs.getString("hub", ""));
+        String token = prefs.getString("token", "").trim();
         if (hub.isEmpty() || token.isEmpty()) return;
         String json = get(hub + "/api/actions?deviceId=" + deviceId() + "&token=" + token, token);
         JSONArray actions = new JSONObject(json).optJSONArray("actions");
@@ -147,7 +168,7 @@ public class MonitorService extends Service {
         }
     }
 
-    private void post(String url, String token, String body) throws Exception {
+    static void post(String url, String token, String body) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(4000);
         conn.setReadTimeout(4000);
@@ -158,23 +179,33 @@ public class MonitorService extends Service {
         try (OutputStream out = conn.getOutputStream()) {
             out.write(body.getBytes(StandardCharsets.UTF_8));
         }
-        conn.getResponseCode();
+        int code = conn.getResponseCode();
         conn.disconnect();
+        if (code < 200 || code >= 300) throw new Exception("Hub HTTP " + code);
     }
 
-    private String get(String url, String token) throws Exception {
+    static String get(String url, String token) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(4000);
         conn.setReadTimeout(4000);
-        conn.setRequestProperty("X-Zenitor-Token", token);
+        if (token != null && !token.isEmpty()) conn.setRequestProperty("X-Zenitor-Token", token);
+        int code = conn.getResponseCode();
+        java.io.InputStream stream = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-        try (java.io.InputStream in = conn.getInputStream()) {
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        if (stream != null) {
+            try (java.io.InputStream in = stream) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
         }
         conn.disconnect();
+        if (code < 200 || code >= 300) throw new Exception("Hub HTTP " + code);
         return out.toString(StandardCharsets.UTF_8);
+    }
+
+    private void setStatus(String text) {
+        getSharedPreferences("zenitor", MODE_PRIVATE).edit().putString("status", text).apply();
     }
 
     private Notification notification(String text) {

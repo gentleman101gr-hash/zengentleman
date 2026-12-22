@@ -4,9 +4,10 @@ async function load() {
   token.value = status.token;
   deviceId.value = status.deviceId;
   paused.checked = !!status.paused;
+  saved.textContent = status.lastStatus || "";
 }
 document.getElementById("save").onclick = async () => {
-  await browser.runtime.sendMessage({
+  const result = await browser.runtime.sendMessage({
     type: "zenitor-save",
     settings: {
       hub: hub.value.trim(),
@@ -15,6 +16,6 @@ document.getElementById("save").onclick = async () => {
       paused: paused.checked,
     },
   });
-  saved.textContent = "Saved.";
+  saved.textContent = result?.status || "Saved.";
 };
 load();
