@@ -30,7 +30,7 @@ cd zenitor/hub
 node server.js
 ```
 
-Open `http://127.0.0.1:8741`. The pairing token is printed in the console and filled in automatically on the same machine. The dashboard also shows the **Phone/tablet hub URL**, which looks like `http://192.168.x.x:8741`.
+On the Windows PC, run `zenitor\start-hub.bat` and open `http://127.0.0.1:8742`. The pairing token is printed in that window. The dashboard also shows the **Phone/tablet hub URL**, which looks like `http://192.168.2.3:8742`. Port 8741 is reserved for the cloud dashboard forward used while developing.
 
 Load **sample day** on the dashboard to see the trial and report flow before the real devices are connected.
 

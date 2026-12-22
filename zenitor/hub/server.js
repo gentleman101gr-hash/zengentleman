@@ -104,6 +104,12 @@ function hubLocation() {
   };
 }
 
+function phoneHubUrls(state) {
+  const urls = state.phoneHubUrls || [];
+  if (process.platform === "win32") return urls;
+  return urls.map((url) => String(url).replace(/:8741\b/, ":8742"));
+}
+
 function dashboardState() {
   const state = loadState();
   const events = loadEvents();
@@ -118,7 +124,7 @@ function dashboardState() {
     lastAnalyzeAt: state.lastAnalyzeAt,
     lanUrls: lanUrls(),
     hubLocation: hubLocation(),
-    phoneHubUrls: state.phoneHubUrls || [],
+    phoneHubUrls: phoneHubUrls(state),
     settings: state.settings,
     devices: state.devices,
     summary,
@@ -170,7 +176,8 @@ const server = http.createServer(async (req, res) => {
           lanIps: Array.isArray(body.lanIps) ? body.lanIps : state.devices[body.deviceId]?.lanIps,
         };
         if (body.kind === "windows" && Array.isArray(body.lanIps) && body.lanIps.length) {
-          state.phoneHubUrls = body.lanIps.map((ip) => `http://${ip}:${PORT}`);
+          const phonePort = process.platform === "win32" ? PORT : 8742;
+          state.phoneHubUrls = body.lanIps.map((ip) => `http://${ip}:${phonePort}`);
         }
         state.sampleMode = false;
         saveState(state);

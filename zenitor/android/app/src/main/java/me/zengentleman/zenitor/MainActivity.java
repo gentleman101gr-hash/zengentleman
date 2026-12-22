@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
             String pairing = token.getText().toString().trim();
             prefs.edit().putString("hub", hubUrl).putString("token", pairing).putBoolean("enabled", true).apply();
             if (hubUrl.contains("127.0.0.1") || hubUrl.contains("localhost")) {
-                status.setText("That URL is this phone. Use the PC address shown on the Zenitor dashboard, like http://192.168.1.10:8741");
+                status.setText("That URL is this phone. Use the PC address and port 8742, like http://192.168.2.3:8742");
                 return;
             }
             Intent service = new Intent(this, MonitorService.class);
@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
                 MonitorService.post(hub + "/api/pair", token, pair.toString());
                 result = "Connected to hub. This device should now appear on the dashboard.";
             } catch (Exception err) {
-                result = "Cannot reach hub: " + err.getMessage() + ". Check the LAN URL, pairing token, same Wi-Fi, and Windows Firewall port 8741.";
+                result = "Cannot reach hub: " + err.getMessage() + ". Use http://192.168.2.3:8742 after start-hub.bat is running, with the local hub token, same Wi-Fi, and Windows Firewall port 8742.";
             }
             String message = result;
             ui.post(() -> status.setText(message));

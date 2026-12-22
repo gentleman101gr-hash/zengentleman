@@ -78,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="16dp"
-            android:text="On the phone or tablet, the hub URL must be the PC Wi-Fi address shown on the Zenitor dashboard, for example http://192.168.1.10:8741. 127.0.0.1 is the phone itself and will not work. Use the same pairing token as the PC. Allow port 8741 through Windows Firewall."
+            android:text="On the phone or tablet, the hub URL must be the PC Wi-Fi address and port 8742, for example http://192.168.2.3:8742. 127.0.0.1 is the phone itself and will not work. Use the pairing token from the hub window on the PC. Allow port 8742 through Windows Firewall."
             android:textColor="#B3AA9A" />
     </LinearLayout>
 </ScrollView>
