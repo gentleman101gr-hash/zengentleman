@@ -1,0 +1,38 @@
+/* Zenitor mod: a quiet badge so you can see monitoring is part of this Zen profile. */
+
+@media (-moz-pref("mod.zenitor.show_badge")) {
+  #zen-sidebar-top-buttons,
+  #navigator-toolbox {
+    position: relative;
+  }
+
+  #zen-sidebar-top-buttons::after,
+  #nav-bar::after {
+    content: "zenitor";
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    font: 600 10px/1 sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mod-zenitor-badge_color, #d7b27a);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  :root[zen-compact-mode="true"] #zen-sidebar-top-buttons::after {
+    content: "z";
+    right: 6px;
+  }
+}
+
+/* Keep Glance, Split View, and workspace chrome readable while the badge is on. */
+#zen-glance-background {
+  outline: 1px solid color-mix(in srgb, var(--mod-zenitor-badge_color, #d7b27a) 35%, transparent);
+}
+
+.zen-workspace-indicator,
+#zen-workspaces-button {
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mod-zenitor-badge_color, #d7b27a) 40%, transparent);
+}

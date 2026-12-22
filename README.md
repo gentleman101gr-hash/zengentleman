@@ -2,6 +2,8 @@
 
 Static website for [zengentleman.me](https://zengentleman.me): Zen and technology guidance by Christos Tsekouras.
 
+Zenitor, the personal Windows / Android / Zen monitor, lives in [`zenitor/`](zenitor/README.md). It is not part of the public website.
+
 The site is bilingual. Greek is the default language; English is available from the EL / EN switch or by opening `?lang=en`.
 
 ## Files
