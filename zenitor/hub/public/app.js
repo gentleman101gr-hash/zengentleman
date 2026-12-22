@@ -42,7 +42,7 @@ function render(state) {
   if (lanHint) {
     if (state.hubLocation?.cloudHub) {
       const pcUrls = state.phoneHubUrls?.length ? state.phoneHubUrls.join("  or  ") : "http://192.168.2.3:8742";
-      lanHint.textContent = `This page on port 8741 is the cloud dashboard. Port 8742 works only after the new Zenitor.exe is running on the Windows PC. Then open http://127.0.0.1:8742 on the PC, and on the phone use ${pcUrls}.`;
+      lanHint.textContent = `Dashboard: http://127.0.0.1:8741 or http://127.0.0.1:8742. On the phone use ${pcUrls}.`;
     } else {
       lanHint.textContent = state.lanUrls?.length
         ? `Phone/tablet hub URL: ${state.lanUrls.join("  or  ")}. Keep Zenitor.exe running. Allow that port in Windows Firewall if the phone cannot connect.`

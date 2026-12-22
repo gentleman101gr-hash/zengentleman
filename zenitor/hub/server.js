@@ -136,7 +136,7 @@ function dashboardState() {
   };
 }
 
-const server = http.createServer(async (req, res) => {
+async function onRequest(req, res) {
   try {
     if (req.method === "OPTIONS") return send(res, 204, "");
     const url = new URL(req.url, "http://localhost");
@@ -284,7 +284,11 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     send(res, 500, { error: String(err.message || err) });
   }
-});
+}
+
+const server = http.createServer(onRequest);
+const extraServer = http.createServer(onRequest);
+const EXTRA_PORT = Number(process.env.ZENITOR_EXTRA_PORT || (PORT === 8741 ? 8742 : 0));
 
 if (process.env.ZENITOR_NO_LISTEN !== "1") {
   loadState();
@@ -305,6 +309,11 @@ if (process.env.ZENITOR_NO_LISTEN !== "1") {
     for (const url of lanUrls()) console.log(`Phone/tablet hub URL: ${url}`);
     console.log(`Pairing token: ${state.token}`);
   });
+  if (EXTRA_PORT && EXTRA_PORT !== PORT) {
+    extraServer.listen(EXTRA_PORT, HOST, () => {
+      console.log(`Zenitor hub http://127.0.0.1:${EXTRA_PORT}`);
+    });
+  }
 }
 
-export { server, dashboardState };
+export { server, extraServer, dashboardState };
